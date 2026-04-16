@@ -1,0 +1,120 @@
+import React, { useEffect, useState } from 'react'
+
+export default function Crud() {
+
+  const [users, setUsers] = useState([])
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [editId, setEditId] = useState(null)
+
+ 
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then(res => res.json())
+      .then(data => setUsers(data))
+  }, [])
+
+ 
+  const handleAdd = () => {
+    if (!name || !email) return
+
+    const newUser = {
+      id: users.length + 1,
+      name: name,
+      email: email
+    }
+
+    setUsers([...users, newUser])
+    setName("")
+    setEmail("")
+  }
+
+ 
+  const onDelete = (id) => {
+    const newList = users.filter((u) => u.id !== id)
+    setUsers(newList)
+  }
+
+
+  const onEdit = (user) => {
+    setName(user.name)
+    setEmail(user.email)
+    setEditId(user.id)
+  }
+
+
+  const handleUpdate = () => {
+    const updated = users.map((u) => {
+      if (u.id === editId) {
+        return { ...u, name: name, email: email }
+      }
+      return u
+    })
+
+    setUsers(updated)
+    setEditId(null)
+    setName("")
+    setEmail("")
+  }
+
+  return (
+    <div>
+
+      <h2>CRUD Operation</h2>
+
+     
+      <input
+        placeholder="Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+
+      <input
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+
+     
+      {editId ? (
+        <button onClick={handleUpdate}>Update</button>
+      ) : (
+        <button onClick={handleAdd}>Add</button>
+      )}
+
+      <br /><br />
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>S.no</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Update</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.id}>
+              <td>{user.id}</td>
+              <td>{user.name}</td>
+              <td>{user.email}</td>
+
+              <td>
+                <button onClick={() => onEdit(user)}>Edit</button>
+              </td>
+
+              <td>
+                <button onClick={() => onDelete(user.id)}>Delete</button>
+              </td>
+
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+    </div>
+  )
+}
